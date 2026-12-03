@@ -8,6 +8,9 @@ from xml.sax.saxutils import escape
 LOGIN = os.environ.get("PROFILE_LOGIN", "rim-taouab")
 OUT = Path(__file__).resolve().parent.parent / "assets"
 
+# Outils ajoutés à la main (GitHub ne les détecte pas) : modifiez cette liste librement
+EXTRA_SKILLS = ["SQL", "dbt", "Snowflake"]
+
 INK, SOFT, CARD, LINE, DARK = "#f4f0ff", "#bdb5dc", "#221f3b", "#443d6b", "#17162a"
 PINK, LAV, MINT, BUTTER = "#ffc2dd", "#d4c2ff", "#b5ecdc", "#ffe3a8"
 SANS = "'Segoe UI',-apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif"
@@ -73,12 +76,18 @@ def hero(d):
     b += '<circle cx="102" cy="100" r="68" fill="none" stroke="%s" stroke-width="5"/>' % LAV
     b += text(200, 66, "@" + LOGIN, 15, SOFT, 400, MONO, 'letter-spacing="3"') + text(198, 126, d["name"], 56, INK, 700)
     b += para(200, 160, d["bio"], 72, 17)
-    x = 36
-    for lang, c in zip(d["languages"], [PINK, LAV, MINT, BUTTER]):
+    x, y = 36, 206
+    skills = d["languages"] + [s for s in EXTRA_SKILLS if s not in d["languages"]]
+    for i, lang in enumerate(skills):
+        c = [PINK, LAV, MINT, BUTTER][i % 4]
         w = len(lang) * 8.5 + 36
-        b += box(x, 206, w, 34, c, c, 17) + text(x + w / 2, 228, lang, 14, CARD, 700, extra='text-anchor="middle"')
+        if x + w > 864:  # passe à la ligne
+            x, y = 36, y + 42
+        b += box(x, y, w, 34, c, c, 17) + text(x + w / 2, y + 22, lang, 14, CARD, 700, extra='text-anchor="middle"')
         x += w + 12
-    save("hero.svg", 900, 270, b, "%s : %s" % (d["name"], d["bio"]))
+    h = y + 64
+    b = b.replace('height="268"', 'height="%d"' % (h - 2), 1)
+    save("hero.svg", 900, h, b, "%s : %s" % (d["name"], d["bio"]))
 
 def city(d):
     counts = [c for w in d["weeks"] for _, c in w]
